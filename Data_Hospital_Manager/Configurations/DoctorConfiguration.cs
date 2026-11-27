@@ -20,6 +20,7 @@ namespace Data_Hospital_Manager.Configurations
             builder.Property(d => d.Email).IsRequired();
             builder.Property(d => d.PhoneNumber).IsRequired();
             builder.HasOne(d => d.Hospital).WithMany(h => h.Doctors).HasForeignKey(h => h.HospitalId).OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(d => d.User).WithOne(h => h.Doctor).HasForeignKey<Doctor>(d => d.UserId).OnDelete(DeleteBehavior.Restrict);
             builder.HasData(
                 new Doctor {
                     Id = 1,

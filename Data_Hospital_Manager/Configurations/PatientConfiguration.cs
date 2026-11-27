@@ -17,6 +17,7 @@ namespace Data_Hospital_Manager.Configurations
             builder.Property(p => p.LastName).IsRequired().HasMaxLength(30);
             builder.Property(p => p.Email).IsRequired();
             builder.Property(p => p.PhoneNumber).IsRequired();
+            builder.HasOne(d => d.User).WithOne(h => h.Patient).HasForeignKey<Patient>(d => d.UserId).OnDelete(DeleteBehavior.Restrict);
             builder.HasData(
                 new Patient
                 {
