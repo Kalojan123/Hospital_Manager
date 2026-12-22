@@ -26,7 +26,7 @@ namespace Hospital_Manager.Core.Services
             }
             if (minBeds.HasValue)
             {
-                query = query.Where(h => h.BedsCount > minBeds.Value);
+                query = query.Where(h => h.BedsCount >= minBeds.Value);
             }
             switch (sortOrder)
             {
@@ -47,7 +47,7 @@ namespace Hospital_Manager.Core.Services
         }
         public async Task<Hospital?> GetHospitalByIdAsync(int id)
         {
-            return await context_new.Hospitals.FindAsync(id);
+            return await context_new.Hospitals.FirstOrDefaultAsync(h => h.Id == id && !h.IsDeleted);
         }
         public async Task AddHospitalAsync(Hospital hospital)
         {

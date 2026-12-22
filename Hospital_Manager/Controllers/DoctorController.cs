@@ -60,7 +60,7 @@ namespace Hospital_Manager.Controllers
         {
             var doctor = await _doctorService.GetDoctorDetailsAsync(id);
 
-            if (doctor == null)
+            if (doctor == null || !doctor.IsAccepted || doctor.Hospital.IsDeleted)
             {
                 return NotFound();
             }

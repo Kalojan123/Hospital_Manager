@@ -35,7 +35,7 @@ namespace Hospital_Manager.Core.Services
         }
         public async Task<Doctor?> RejectDoctorAsync(int id)
         {
-            var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == id && !d.IsAccepted);
+            var doctor = await _context.Doctors.Include(d => d.User).FirstOrDefaultAsync(d => d.Id == id && !d.IsAccepted);
             if (doctor == null) return null;
             await using var transaction = await _context.Database.BeginTransactionAsync();
             var user = doctor.User;

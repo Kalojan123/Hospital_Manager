@@ -5,10 +5,10 @@ namespace Hospital_Manager.ViewModels.User
     public class RegisterViewModel
     {
         [Required]
-        [StringLength(100, MinimumLength = 2)]
+        [StringLength(30, MinimumLength = 2)]
         public string FirstName { get; set; } = string.Empty;
         [Required]
-        [StringLength(100, MinimumLength = 2)]
+        [StringLength(30, MinimumLength = 2)]
         public string LastName { get; set; } = string.Empty;
         [Required]
         public string UserName {  get; set; } =string.Empty;

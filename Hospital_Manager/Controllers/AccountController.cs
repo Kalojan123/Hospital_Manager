@@ -1,12 +1,11 @@
 ﻿using Data_Hospital_Manager.Entities;
 using Hospital_Manager.Core.Interfaces;
+using Data_Hospital_Manager;
 using Hospital_Manager.ViewModels.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore.SqlServer.Query.Internal;
 using System.Threading.Tasks;
 
 namespace Hospital_Manager.Controllers
@@ -18,18 +17,21 @@ namespace Hospital_Manager.Controllers
         private readonly IHospitalService hospitalService;
         private readonly IDoctorService doctorService;
         private readonly IPatientService patientService;
+        private readonly HospitalDbContext context;
         public AccountController(
             SignInManager<User> signInManager,
             UserManager<User> userManager,
             IHospitalService hospitalService,
             IDoctorService doctorService,
-            IPatientService patientService)
+            IPatientService patientService,
+            HospitalDbContext context)
         {
             this.signInManager = signInManager;
             this.userManager = userManager;
             this.hospitalService = hospitalService;
             this.doctorService = doctorService;
             this.patientService = patientService;
+            this.context = context;
         }
         private async Task PopulateRegisterDropdowns()
         {
@@ -49,16 +51,26 @@ namespace Hospital_Manager.Controllers
                 return View(model);
             }
             var user = await userManager.FindByNameAsync(model.UserName);
-            if (user != null && await userManager.IsInRoleAsync(user, "Doctor"))
+            if (user == null || !(await signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: false)).Succeeded)
+            {
+                ModelState.AddModelError("", "Invalid username or password.");
+                return View(model);
+            }
+            if (await userManager.IsInRoleAsync(user, "Doctor"))
             {
                 var doctor = await doctorService.GetDoctorByUserAsync(user.Id);
-                if(doctor != null && !doctor.IsAccepted)
+                if(doctor == null || !doctor.IsAccepted)
                 {
                     ModelState.AddModelError("", "Your account is not accepted yet. Please wait for approval.");
                     return View(model);
                 }
             }
-            ModelState.AddModelError("", "Invalid username or password.");
+            var result = await signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
+            if (result.Succeeded)
+            {
+                return RedirectToAction("Index", "Hospital");
+            }
+            ModelState.AddModelError("", "Unable to sign in with these credentials.");
             return View(model);
         }
         [HttpGet]
@@ -85,6 +97,10 @@ namespace Hospital_Manager.Controllers
                 {
                     ModelState.AddModelError("HospitalId", "Select valid hospital.");
                 }
+                else if (await hospitalService.GetHospitalByIdAsync(model.HospitalId.Value) == null)
+                {
+                    ModelState.AddModelError("HospitalId", "Select valid hospital.");
+                }
                 if (string.IsNullOrWhiteSpace(model.PhoneNumber))
                 {
                     ModelState.AddModelError("PhoneNumber", "Invalid phone number.");
@@ -96,6 +112,7 @@ namespace Hospital_Manager.Controllers
             }
             if (!ModelState.IsValid)
             {
+                await PopulateRegisterDropdowns();
                 return View(model);
             }
             var user = new User
@@ -106,14 +123,21 @@ namespace Hospital_Manager.Controllers
                 UserName = model.UserName,
                 Email = model.Email
             };
+            await using var transaction = await context.Database.BeginTransactionAsync();
             var result = await userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
             {
-                var roleResult = await userManager.CreateAsync(user, model.Role);
+                var roleResult = await userManager.AddToRoleAsync(user, model.Role);
                 if (!roleResult.Succeeded)
                 {
-                    throw new Exception("Role assignment failed.");
+                    await transaction.RollbackAsync();
+                    foreach (var error in roleResult.Errors)
+                    {
+                        ModelState.AddModelError("", error.Description);
+                    }
+                    await PopulateRegisterDropdowns();
+                    return View(model);
                 }
                 if (model.Role == "Doctor")
                 {
@@ -124,6 +148,8 @@ namespace Hospital_Manager.Controllers
                         LastName = model.LastName,
                         Email = model.Email,
                         PhoneNumber = model.PhoneNumber,
+                        Specialty = model.Speciality!,
+                        HospitalId = model.HospitalId!.Value,
                         IsAccepted = false
                     };
                     await doctorService.AddDoctorAsync(doctor);
@@ -140,8 +166,10 @@ namespace Hospital_Manager.Controllers
                     };
                     await patientService.AddPatientAsync(patient);
                 }
+                await transaction.CommitAsync();
                 return RedirectToAction("Login");
             }
+            await transaction.RollbackAsync();
             foreach(var error in result.Errors)
             {
                 ModelState.AddModelError("", error.Description);
