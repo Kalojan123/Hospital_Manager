@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data_Hospital_Manager.Migrations
 {
     [DbContext(typeof(HospitalDbContext))]
-    [Migration("20261211122155_EditDB2")]
-    partial class EditDB2
+    [Migration("20261222083404_CompletelyNewDB")]
+    partial class CompletelyNewDB
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -171,7 +171,7 @@ namespace Data_Hospital_Manager.Migrations
                             Id = 1,
                             Address = "Kazanlak",
                             BedsCount = 200,
-                            CreatedOn = new DateTime(2026, 12, 11, 14, 21, 55, 681, DateTimeKind.Local).AddTicks(5243),
+                            CreatedOn = new DateTime(2026, 12, 22, 10, 34, 3, 264, DateTimeKind.Local).AddTicks(9981),
                             Email = "hospital1@gmail.com",
                             IsDeleted = false,
                             Name = "MBAL Kazanlak",
