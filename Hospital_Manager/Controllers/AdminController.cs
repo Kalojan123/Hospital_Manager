@@ -11,15 +11,16 @@ namespace Hospital_Manager.Controllers
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private readonly IAdminService _service;
-        public AdminController(IAdminService service)
+        private readonly IAdminService adminService;
+        public AdminController(IAdminService adminService)
         {
-            _service = service;
+            this.adminService = adminService;
         }
 
         public async Task<IActionResult> PendingDoctors()
         {
-            var doctors = await _service.GetPendingDoctorsAsync();
+            var doctors = await adminService.GetPendingDoctorsAsync();
+
             return View(doctors);
         }
 
@@ -27,9 +28,10 @@ namespace Hospital_Manager.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AcceptDoctor(int id)
         {
-            var result = await _service.AcceptDoctorAsync(id);
-            if (result == null)
-                return NotFound();
+            var result = await adminService.AcceptDoctorAsync(id);
+
+            if (result == null) return NotFound();
+
             return RedirectToAction("PendingDoctors");
         }
 
@@ -37,11 +39,11 @@ namespace Hospital_Manager.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RejectDoctor(int id)
         {
-            var result = await _service.RejectDoctorAsync(id);
-            if (result == null)
-                return NotFound();
-            return RedirectToAction("PendingDoctors");
+            var result = await adminService.RejectDoctorAsync(id);
 
+            if (result == null) return NotFound();
+
+            return RedirectToAction("PendingDoctors");
         }
     }
 }

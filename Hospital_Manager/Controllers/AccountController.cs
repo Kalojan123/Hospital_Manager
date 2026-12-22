@@ -121,7 +121,8 @@ namespace Hospital_Manager.Controllers
                 FirstName = model.FirstName,
                 LastName = model.LastName,
                 UserName = model.UserName,
-                Email = model.Email
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber
             };
             await using var transaction = await context.Database.BeginTransactionAsync();
             var result = await userManager.CreateAsync(user, model.Password);

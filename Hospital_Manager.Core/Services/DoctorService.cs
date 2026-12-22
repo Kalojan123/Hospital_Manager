@@ -53,7 +53,7 @@ namespace Hospital_Manager.Core.Services
         }
         public async Task<Doctor?> GetDoctorDetailsAsync(int id)
         {
-            return await context_new.Doctors.Include(d => d.Hospital).Include(d => d.DoctorPatients).ThenInclude(d => d.Patient).FirstOrDefaultAsync(d => d.Id == id);
+            return await context_new.Doctors.Include(d => d.Hospital).Include(d => d.DoctorPatients).ThenInclude(d => d.Patient).FirstOrDefaultAsync(d => d.Id == id && d.IsAccepted);
         }
         public async Task AddDoctorAsync(Doctor doctor)
         {
@@ -77,6 +77,10 @@ namespace Hospital_Manager.Core.Services
         public async Task<Doctor?> GetDoctorByUserAsync(Guid userId)
         {
             return await context_new.Doctors.FirstOrDefaultAsync(d => d.UserId == userId);
+        }
+        public async Task<Doctor?> GetDoctorByUserIdAsync(Guid UserId)
+        {
+            return await context_new.Doctors.FirstOrDefaultAsync(d => d.UserId == UserId);
         }
     }
 }
