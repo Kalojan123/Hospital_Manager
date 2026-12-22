@@ -16,11 +16,12 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<HospitalDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Configuration.GetConnectionString("Arsenal")));
 builder.Services.AddIdentity<User, IdentityRole<Guid>>().AddEntityFrameworkStores<HospitalDbContext>().AddDefaultTokenProviders();
 builder.Services.AddScoped<IHospitalService, HospitalService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())

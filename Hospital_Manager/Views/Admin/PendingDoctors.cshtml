@@ -1,0 +1,54 @@
+﻿@model IEnumerable<Data_Hospital_Manager.Entities.Doctor>
+
+@{
+    ViewData["Title"] = "Pending Doctors";
+}
+
+<h1>Pending Doctors</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>First Name</th>
+
+            <th>Last Name</th>
+
+            <th>Specialty</th>
+
+            <th>Hospital</th>
+
+            <th>Email</th>
+
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var doctor in Model)
+        {
+            <tr>
+                <td>@doctor.FirstName</td>
+
+                <td>@doctor.LastName</td>
+
+                <td>@doctor.Specialty</td>
+
+                <td>@doctor.Hospital.Name</td>
+
+                <td>@doctor.Email</td>
+
+                <td>
+                    <form asp-action="AcceptDoctor" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@doctor.Id" />
+                        <button type="submit" class="btn btn-success">Accept</button>
+                    </form>
+
+                    <form asp-action="RejectDoctor" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@doctor.Id" />
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
