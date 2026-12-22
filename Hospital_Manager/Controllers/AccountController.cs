@@ -58,7 +58,7 @@ namespace Hospital_Manager.Controllers
             }
             if (await userManager.IsInRoleAsync(user, "Doctor"))
             {
-                var doctor = await doctorService.GetDoctorByUserAsync(user.Id);
+                var doctor = await doctorService.GetDoctorByUserIdAsync(user.Id);
                 if(doctor == null || !doctor.IsAccepted)
                 {
                     ModelState.AddModelError("", "Your account is not accepted yet. Please wait for approval.");
